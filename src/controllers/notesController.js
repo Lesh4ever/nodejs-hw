@@ -22,14 +22,12 @@ export const getAllNotes = async (req, res) => {
     ];
   }
 
-  const totalNotes = await Note.countDocuments(filter);
+  const [totalNotes, notes] = await Promise.all([
+    Note.countDocuments(filter),
+    Note.find(filter).sort({ _id: -1 }).skip(skip).limit(perPage),
+  ]);
 
   const totalPages = Math.ceil(totalNotes / perPage);
-
-  const notes = await Note.find(filter)
-    .sort({ _id: -1 })
-    .skip(skip)
-    .limit(perPage);
 
   res.status(200).json({
     page,
